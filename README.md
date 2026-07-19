@@ -1,114 +1,302 @@
-# AI / RAG Core Intelligence Layer — Socratic AI Tutor
+# 🧠 AI / RAG Core Intelligence Layer
 
-Implements the full pipeline from the guide: **photo → OCR → embed →
-retrieve → Socratic hint → adaptive scoring**, exposed as a FastAPI
-service behind the exact contract frozen with Umer's backend.
+<div align="center">
 
-## 1. Setup
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Google Gemini](https://img.shields.io/badge/Google-Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Qdrant](https://img.shields.io/badge/Qdrant-Vector%20Database-DC244C?style=for-the-badge)](https://qdrant.tech/)
+[![Sentence Transformers](https://img.shields.io/badge/Sentence--Transformers-FF6F61?style=for-the-badge)](https://www.sbert.net/)
+[![Railway](https://img.shields.io/badge/Deployed-Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://railway.app/)
+[![Swagger UI](https://img.shields.io/badge/API-Swagger_UI-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://fastapi.tiangolo.com/features/#automatic-docs)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)](https://www.openapis.org/)
 
-```bash
-cd ai-service
-python3 -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+<h3>AI-powered Socratic Tutoring Backend using FastAPI, Google Gemini & Retrieval-Augmented Generation (RAG)</h3>
 
-cp .env.example .env
-# then edit .env and paste your real GEMINI_API_KEY
+</div>
+
+---
+
+## 📖 Overview
+
+**AI / RAG Core Intelligence Layer** is a production-ready backend that transforms homework photos into interactive learning experiences.
+
+It follows the complete AI pipeline:
+
+**📸 Photo → 🔍 OCR → 🧠 Embeddings → 📚 Retrieval → 🤖 Socratic Tutor → 📈 Adaptive Scoring**
+
+Instead of giving direct answers, the system guides students through step-by-step reasoning using the Socratic learning approach.
+
+---
+
+## 🚀 Live Demo
+
+| Service | Link |
+|----------|------|
+| 🌐 API | https://ai-service-production-ae7a.up.railway.app |
+| 📄 Swagger UI | https://ai-service-production-ae7a.up.railway.app/docs |
+| 📘 OpenAPI | https://ai-service-production-ae7a.up.railway.app/openapi.json |
+
+---
+
+## ✨ Features
+
+- 📸 OCR using Google Gemini Vision
+- 🤖 AI-powered Socratic Tutor
+- 🔍 Retrieval-Augmented Generation (RAG)
+- 📚 Qdrant Vector Database Integration
+- 🧠 Semantic Search with Sentence Transformers
+- 📈 Adaptive Learning & Scoring
+- ⚡ FastAPI REST API
+- ☁️ Railway Cloud Deployment
+- 📄 Interactive Swagger Documentation
+- 🔐 Environment-based Configuration
+- 🚀 Production-ready Backend
+
+---
+
+## 🏗 Architecture
+
+```text
+Homework Image
+      │
+      ▼
+Google Gemini Vision
+      │
+      ▼
+Question Extraction
+      │
+      ▼
+Sentence Transformers
+      │
+      ▼
+Qdrant Vector Search
+      │
+      ▼
+Relevant Textbook Chunks
+      │
+      ▼
+Gemini Socratic Tutor
+      │
+      ▼
+Adaptive Scoring
+      │
+      ▼
+Student Guidance
 ```
 
-If you don't have Qdrant running yet, that's fine — `/retrieve` will
-automatically fall back to a small built-in mock dataset (see
-`retrieval/searcher.py`) so you can build and demo end-to-end without
-waiting on Abdul-haq's vector DB.
+---
 
-To run Qdrant locally in the meantime:
-```bash
-docker run -p 6333:6333 qdrant/qdrant
-```
+## ⚙️ Tech Stack
 
-## 2. Run the service
+| Category | Technologies |
+|-----------|--------------|
+| Backend | FastAPI, Python |
+| AI | Google Gemini API |
+| Embeddings | Sentence Transformers |
+| Vector Database | Qdrant |
+| Deployment | Railway |
+| Documentation | Swagger UI, OpenAPI |
 
-```bash
-uvicorn main:app --reload --port 8000
-```
+---
 
-Interactive API docs: http://localhost:8000/docs
+## 📂 Project Structure
 
-## 3. Test each endpoint
-
-**Health check**
-```bash
-curl http://localhost:8000/health
-```
-
-**OCR** (needs a real image URL or a base64 data URL)
-```bash
-curl -X POST http://localhost:8000/ocr \
-  -H "Content-Type: application/json" \
-  -d '{"imageUrl": "https://example.com/homework-photo.jpg"}'
-```
-
-**Retrieve** (works immediately via mock fallback, no DB needed)
-```bash
-curl -X POST http://localhost:8000/retrieve \
-  -H "Content-Type: application/json" \
-  -d '{"questionText": "What is Newtons second law?", "subject": "physics"}'
-```
-
-**Socratic reply**
-```bash
-curl -X POST http://localhost:8000/socratic-reply \
-  -H "Content-Type: application/json" \
-  -d '{
-        "questionText": "A 2kg block is pushed with 10N force. Find acceleration.",
-        "chunks": [{"text": "F = m * a", "page": 42, "topic": "Forces and Motion"}],
-        "studentLevel": "intermediate",
-        "history": [],
-        "sessionId": "student123-session1"
-      }'
-```
-
-**Score update**
-```bash
-curl -X POST http://localhost:8000/score-update \
-  -H "Content-Type: application/json" \
-  -d '{"studentId": "student123", "topic": "Forces and Motion", "correct": true, "hintsUsed": 1}'
-```
-
-## 4. How each guide requirement is covered
-
-| Deliverable | Where |
-|---|---|
-| OCR extracts clean question text | `ocr/reader.py`, GPT-4o-mini Vision, raises a clear error on unreadable images |
-| Retrieval returns relevant chunks | `retrieval/searcher.py`, same embedding model as ingestion, subject-filtered, mock fallback so it never blocks the demo |
-| Socratic engine never leaks the answer | `socratic_engine/tutor.py` — strict system prompt + a lexical safety-net that intercepts any reply that slips and states "the answer is..." |
-| Full pipeline runs in a few seconds | Each stage is a separate, independently-testable function; no unnecessary round-trips |
-| Adaptive scoring logs every decision | `adaptive_scoring/scorer.py` writes one JSON line per decision to `adaptive_scoring/decision_log.jsonl` — this is your future ML training data |
-
-## 5. Notes on "real" vs mocked behavior
-
-- **OCR and Socratic reply always call the real Google Gemini API** — there is
-  no mocking there, so you need a valid `GEMINI_API_KEY` for those two
-  endpoints to return real results.
-- **Retrieval** calls the real vector DB first and only falls back to
-  mock chunks if Qdrant/Pinecone is unreachable or empty — so once
-  Abdul-haq's DB is populated, real textbook content flows through
-  automatically with no code changes needed.
-- **Score update** is intentionally rule-based (not ML) per the guide,
-  since there's no training data yet — but every decision is logged so
-  a real model can be trained later on real usage data.
-
-## 6. Project structure
-
-```
+```text
 ai-service/
-  main.py                        # FastAPI app, the 4 contracted endpoints
-  config.py                      # loads .env, shared settings
-  ocr/reader.py                  # 3.1 photo -> question text
-  embeddings/embedder.py         # 3.2 text -> vector
-  retrieval/searcher.py          # 3.3 vector DB search + mock fallback
-  socratic_engine/tutor.py       # 3.4 hint generation with thread memory
-  adaptive_scoring/scorer.py     # 3.5 rule-based difficulty + logging
-  requirements.txt
-  .env.example
+│
+├── adaptive_scoring/
+│   └── scorer.py
+│
+├── embeddings/
+│   └── embedder.py
+│
+├── ocr/
+│   └── reader.py
+│
+├── retrieval/
+│   └── searcher.py
+│
+├── socratic_engine/
+│   └── tutor.py
+│
+├── config.py
+├── main.py
+├── requirements.txt
+├── .env.example
+└── README.md
 ```
+
+---
+
+## ⚙️ Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/ifrahgul/ai-service.git
+cd ai-service
+```
+
+Create Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+Windows
+
+```bash
+venv\Scripts\activate
+```
+
+Linux/macOS
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 🔑 Environment Variables
+
+Create a `.env` file.
+
+```env
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+
+VECTOR_DB=qdrant
+
+QDRANT_URL=https://YOUR_CLUSTER.cloud.qdrant.io
+
+QDRANT_API_KEY=YOUR_QDRANT_API_KEY
+
+QDRANT_COLLECTION=textbooks
+
+OCR_MODEL=gemini-2.5-flash
+
+EMBEDDING_MODEL=all-MiniLM-L6-v2
+
+SOCRATIC_MODEL=gemini-2.5-flash
+
+SERVICE_PORT=8000
+```
+
+---
+
+## ▶️ Run Locally
+
+```bash
+uvicorn main:app --reload
+```
+
+Open:
+
+```
+http://localhost:8000/docs
+```
+
+---
+
+## 📚 API Endpoints
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/health` | Health Check |
+| POST | `/ocr` | Extract Question from Image |
+| POST | `/retrieve` | Retrieve Relevant Context |
+| POST | `/socratic-reply` | Generate Socratic Response |
+| POST | `/score-update` | Update Student Score |
+
+---
+
+## 🧪 Quick Test
+
+Health Check
+
+```bash
+curl https://ai-service-production-ae7a.up.railway.app/health
+```
+
+OCR
+
+```bash
+curl -X POST https://ai-service-production-ae7a.up.railway.app/ocr
+```
+
+Retrieve
+
+```bash
+curl -X POST https://ai-service-production-ae7a.up.railway.app/retrieve
+```
+
+Socratic Reply
+
+```bash
+curl -X POST https://ai-service-production-ae7a.up.railway.app/socratic-reply
+```
+
+Score Update
+
+```bash
+curl -X POST https://ai-service-production-ae7a.up.railway.app/score-update
+```
+
+---
+
+## 📖 Documentation
+
+| Resource | Link |
+|----------|------|
+| FastAPI | https://fastapi.tiangolo.com/ |
+| Google Gemini | https://ai.google.dev/ |
+| Gemini API Docs | https://ai.google.dev/docs |
+| Google AI Studio | https://aistudio.google.com/ |
+| Sentence Transformers | https://www.sbert.net/ |
+| Qdrant | https://qdrant.tech/documentation/ |
+| Railway | https://docs.railway.app/ |
+| Swagger UI | https://ai-service-production-ae7a.up.railway.app/docs |
+| OpenAPI Spec | https://ai-service-production-ae7a.up.railway.app/openapi.json |
+
+---
+
+## 🚀 Future Improvements
+
+- 🔐 JWT Authentication
+- 👤 User Accounts
+- 💬 Conversation Memory
+- 🌍 Multi-language Support
+- 📊 Analytics Dashboard
+- 🐳 Docker Support
+- ⚙️ CI/CD Pipeline
+- ☸️ Kubernetes Deployment
+
+---
+
+## 👩‍💻 Author
+
+**Ifrah Gul**
+
+- GitHub: https://github.com/ifrahgul
+
+---
+
+## ⭐ Support
+
+If you found this project useful, consider giving it a ⭐ on GitHub.
+
+It helps others discover the project and supports future development.
+
+---
+
+<div align="center">
+
+**Built with  using FastAPI, Google Gemini, Qdrant, Sentence Transformers & Railway**
+
+</div>
