@@ -264,20 +264,6 @@ curl -X POST https://ai-service-production-ae7a.up.railway.app/score-update
 | Swagger UI | https://ai-service-production-ae7a.up.railway.app/docs |
 | OpenAPI Spec | https://ai-service-production-ae7a.up.railway.app/openapi.json |
 
----
-
-## 🚀 Future Improvements
-
-- 🔐 JWT Authentication
-- 👤 User Accounts
-- 💬 Conversation Memory
-- 🌍 Multi-language Support
-- 📊 Analytics Dashboard
-- 🐳 Docker Support
-- ⚙️ CI/CD Pipeline
-- ☸️ Kubernetes Deployment
-
----
 
 ## 👩‍💻 Author
 
