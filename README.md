@@ -1,4 +1,4 @@
-# 🧠 AI / RAG Core Intelligence Layer
+#  AI / RAG Core Intelligence Layer
 
 <div align="center">
 
